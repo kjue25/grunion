@@ -1,2 +1,23 @@
 # grunion
 Grunion run website by Kylie and Jenny
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+`npm run build` writes the static site to `dist/`, ready for any static host. `npm test` checks the predictions against the state's 2026 schedule.
+
+## Where things are
+
+- `src/App.tsx`: the questions, the words on the left and the scene on the right for each one
+- `src/components/Placeholder.tsx`: stand-ins for artwork. Put a file in `public/` and pass `src="./file.png"` to swap one in
+- `src/components/Beach.tsx`: the sea, sand and fish
+- `src/lib/grunion.ts`: how runs are predicted
+- `src/lib/places.ts`: the beach areas and their NOAA tide stations
+
+## Preview another night
+
+Add `?now=` and a California time to the address, for example `?now=2027-04-07T21:30`.
