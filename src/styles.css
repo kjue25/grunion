@@ -57,6 +57,16 @@ section:first-child { min-height: 100vh; }
 .aside { color: var(--mist); }
 .trouble { background: var(--panel); border-left: 4px solid var(--egg); padding: 0.7rem 1rem; font-size: 1.05rem; }
 
+/* Points to the next question; gone on the last one. Sits in the gap between words and scene, clear of the highest tide (23vh). */
+.next {
+  position: fixed; z-index: 4; bottom: calc(23vh + 1rem); left: 42.5vw; translate: -50% 0; width: min(3.25rem, 4.4vw); aspect-ratio: 1;
+  display: grid; place-items: center; border-radius: 50%; color: var(--paper); background: rgb(244 241 230 / 0.16);
+}
+.next:hover { color: var(--moon); background: rgb(244 241 230 / 0.28); }
+.next:focus-visible { border-radius: 50%; }
+.next svg { width: 50%; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; animation: nudge 1.8s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(4px); } }
+
 .placeholder, .art { width: 100%; max-height: 52vh; border-radius: 6px; }
 .art { object-fit: cover; }
 .placeholder {
@@ -137,6 +147,12 @@ summary { cursor: pointer; color: var(--mist); }
   section:last-child { padding-bottom: 30vh; }
   .words { width: auto; margin: 0 0 1.75rem; padding: 0; }
   .stage, .active > .stage { position: relative; z-index: 1; inset: auto; opacity: 1; transform: none; pointer-events: auto; transition: none; }
+  .next { left: 50%; width: 2.75rem; bottom: calc(23vh + 0.6rem); }
+  /* Words fade out behind the arrow instead of running under it */
+  main:has(section.active:not(:last-child))::after {
+    content: ""; position: fixed; z-index: 1; inset: auto 0 0; height: calc(23vh + 5rem); pointer-events: none;
+    background: linear-gradient(transparent, var(--night) 1.5rem);
+  }
   .answer { font-size: 42vw; }
   .lede { font-size: 1.35rem; }
   .where { grid-template-columns: 1fr; }
@@ -152,4 +168,5 @@ summary { cursor: pointer; color: var(--mist); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .stage, .active > .stage, .sky-moon { transition: none; }
+  .next svg { animation: none; }
 }

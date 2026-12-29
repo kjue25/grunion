@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Beach, type BeachMood } from "./components/Beach";
 import { FishCalendar } from "./components/FishCalendar";
 import { Moon } from "./components/Moon";
+import { NextArrow } from "./components/NextArrow";
 import { Placeholder } from "./components/Placeholder";
 import { PlacePicker } from "./components/PlacePicker";
 import { TideChart } from "./components/TideChart";
@@ -83,8 +84,8 @@ export function App() {
       id: "tonight",
       question: "Are the grunion running tonight?",
       text: <>
-        <p>Grunion are skinny silver fish that ride the waves onto Southern California beaches, at night, to lay their eggs in the sand.</p>
-        <p>They do it for a few nights after each full and new moon, from March through August. The rest of the time, the beach is just a beach.</p>
+        <p>From March through August, this small fish takes over beaches along the Pacific coast to get freaky and multiply by the thousands.</p>
+        <p>Keep scrolling to find a viewing near you.</p>
       </>,
       show: <>
         <p className="answer">{tonight ? "Yes" : "No"}</p>
@@ -212,6 +213,7 @@ export function App() {
           </section>
         ))}
       </main>
+      <NextArrow scenes={scenes} active={active} />
     </>
   );
 }
