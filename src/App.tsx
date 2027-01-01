@@ -129,6 +129,7 @@ export function App() {
           ))}
         </ol>
         <p className="aside">After that: {g.upcoming.slice(1).map((s) => `${formatMonthDay(s.nights[0].date)} to ${formatMonthDay(s.nights.at(-1)!.date)}`).join(", then ") || "see you next season"}.</p>
+        <p className="aside">The 2027 grunion times are the site's own predictions from moon phases and NOAA tide tables, not a state schedule. We will compare the 2027 schedule to our predictions once those are published by the California state.</p>
         {tideTrouble}
       </>,
       mood: { tide: 0.8, ashore: false, eggs: false },
