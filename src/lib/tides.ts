@@ -1,10 +1,42 @@
 import type { Tide } from "./grunion";
-import { type Wall, parseWall } from "./time";
+import { DAY, type Wall, parseWall } from "./time";
+
+const PATIENCE = 6_000; // ms to wait for NOAA before using the saved copy
 
 const day = (w: Wall) => new Date(w).toISOString().slice(0, 10).replaceAll("-", "");
 
+type SavedTides = [time: string, feet: number, type: string][];
+// One file per station, downloaded only if it's needed. Made by scripts/save-tides.mjs.
+const saved = import.meta.glob<SavedTides>("./saved-tides/*.json", { import: "default" });
+
+/** NOAA's predictions, or the saved copy of them when NOAA is down. */
+export async function getTides(station: string, from: Wall, to: Wall, signal: AbortSignal): Promise<{ tides: Tide[]; source: "noaa" | "saved" }> {
+  const attempt = new AbortController();
+  const stop = () => attempt.abort();
+  signal.addEventListener("abort", stop);
+  const timer = setTimeout(stop, PATIENCE);
+  try {
+    return { tides: await fetchTides(station, from, to, attempt.signal), source: "noaa" };
+  } catch (error) {
+    if (signal.aborted) throw error;
+    console.warn("NOAA didn't answer, using the saved tides", error);
+    return { tides: await savedTides(station, from, to), source: "saved" };
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", stop);
+  }
+}
+
+export async function savedTides(station: string, from: Wall, to: Wall): Promise<Tide[]> {
+  const load = saved[`./saved-tides/${station}.json`];
+  if (!load) throw new Error(`No saved tides for station ${station}`);
+  const all = (await load()).map(([t, feet, type]): Tide => ({ time: parseWall(t), feet, high: type === "H" }));
+  if (all[0].time > from + DAY || all.at(-1)!.time < to) throw new Error("The saved tides don't cover these dates");
+  return all.filter((t) => t.time >= from && t.time < to + DAY);
+}
+
 /** High and low tide predictions from NOAA. Free, no key, and works from the browser. */
-export async function fetchTides(station: string, from: Wall, to: Wall, signal?: AbortSignal): Promise<Tide[]> {
+async function fetchTides(station: string, from: Wall, to: Wall, signal: AbortSignal): Promise<Tide[]> {
   const cacheKey = `tides:${station}:${day(from)}:${day(to)}`;
   try {
     const hit = sessionStorage.getItem(cacheKey);

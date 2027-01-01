@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "save-tides": "node scripts/save-tides.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jost": "^6.0.0",

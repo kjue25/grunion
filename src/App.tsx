@@ -72,9 +72,11 @@ export function App() {
     return () => watcher.disconnect();
   }, []);
 
-  const tideTrouble = g.tideState === "failed" && (
+  const tideTrouble = (g.tideState === "saved" || g.tideState === "failed") && (
     <p className="trouble">
-      NOAA's tide tables didn't load, so there are dates but no times. <button type="button" onClick={g.retry}>Try again</button>
+      {g.tideState === "saved"
+        ? "NOAA's tide tables didn't load so tides are calculated from the last saved copy of times."
+        : "NOAA's tide tables didn't load, so there are dates but no times."} <button type="button" onClick={g.retry}>Try again</button>
     </p>
   );
   const closed = [3, 4, 5].includes(new Date(next.date).getUTCMonth());
@@ -95,7 +97,6 @@ export function App() {
           <p className="lede">Next run: <b>{formatLongDate(next.date)}</b>, {countdown(nightOf(g.now), next.date)}{hours(next) && <><br />{hours(next)}</>}</p>
         )}
         <p className="aside">Near {place.name}. <a href="#where">Somewhere else?</a></p>
-        {tideTrouble}
       </>,
       mood: { tide: activity.stage === "running" ? 0.3 : tonight ? 1 : 0.45, ashore: activity.stage === "running", eggs: false },
     },
@@ -148,7 +149,6 @@ export function App() {
           <div><h3>{status.title}</h3><p>{status.text}</p></div>
         </div>
         <TideChart now={g.now} tides={g.tides} series={g.series} moons={g.moons} />
-        {tideTrouble}
       </>,
       mood: { tide: 0, ashore: false, eggs: activity.stage === "incubating" || over },
       bigMoon: true,

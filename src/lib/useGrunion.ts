@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { type Tide, activityAt, moonAt, moonsBetween, seriesFor } from "./grunion";
 import type { Place } from "./places";
 import { DAY, MINUTE, nightOf, parseWall, startOfDay, toWall } from "./time";
-import { fetchTides } from "./tides";
+import { getTides } from "./tides";
 
 /** `?now=2027-04-07T21:30` previews the site at another California time. */
 const preview = new URLSearchParams(window.location.search).get("now");
@@ -16,7 +16,7 @@ const currentDate = () => new Date(Date.now() + offset);
 export function useGrunion(place: Place) {
   const [date, setDate] = useState(currentDate);
   const [tides, setTides] = useState<Tide[]>([]);
-  const [tideState, setTideState] = useState<"loading" | "ready" | "failed">("loading");
+  const [tideState, setTideState] = useState<"loading" | "ready" | "saved" | "failed">("loading");
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -40,8 +40,12 @@ export function useGrunion(place: Place) {
     const abort = new AbortController();
     setTides([]);
     setTideState("loading");
-    fetchTides(place.station, range.from, range.to, abort.signal)
-      .then((t) => { setTides(t); setTideState("ready"); })
+    getTides(place.station, range.from, range.to, abort.signal)
+      .then(({ tides, source }) => {
+        if (abort.signal.aborted) return;
+        setTides(tides);
+        setTideState(source === "saved" ? "saved" : "ready");
+      })
       .catch((error) => {
         if (abort.signal.aborted) return;
         console.error("Could not load tides", error);
