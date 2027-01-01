@@ -197,7 +197,7 @@ export function App() {
     <>
       <Moon angle={g.moon.angle} className={scenes[active].bigMoon ? "sky-moon big" : "sky-moon"} />
       <Beach mood={mood} />
-      <header><h1><a href="#tonight">Grunion</a></h1></header>
+      <header><h1><a href="#tonight">Grunion Run Club</a></h1></header>
       <main ref={main}>
         {scenes.map((s, i) => (
           <section key={s.id} id={s.id} aria-label={s.question} className={`${s.layout ?? "split"}${i === active ? " active" : ""}`}>

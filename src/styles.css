@@ -86,6 +86,7 @@ main:has(.full.active) ~ .next { left: 50%; bottom: 0.9rem; background: var(--pa
 header:has(+ .local) { position: absolute; width: 100%; }
 .local { max-width: 46rem; margin: 0 auto; padding: 7rem 1.5rem 4rem; display: grid; gap: 1rem; }
 .local h2 { font-size: clamp(2.2rem, 6vw, 3.5rem); line-height: 1.1; }
+.local [role="status"]:empty { margin-top: -1rem; }
 .local h3 { font-size: 1.6rem; margin-top: 1rem; }
 .local .plot > svg { max-height: none; }
 .local footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 1rem; color: var(--mist); }

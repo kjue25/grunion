@@ -21,8 +21,9 @@ export function LocalTides() {
   const [attempt, setAttempt] = useState(0);
   const { place, zone } = spot;
 
-  const locate = () => {
-    if (!navigator.geolocation) return setMessage("This browser can't share a location. Pick a beach below instead.");
+  /** On arrival a refusal needs no words, since the other choices are right there. After a click it does. */
+  const locate = (asked: boolean) => {
+    if (!navigator.geolocation) return setMessage(asked ? "This browser can't share a location. Pick a beach instead." : "");
     setMessage("Finding you… Allow your location if your browser asks.");
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
@@ -32,14 +33,14 @@ export function LocalTides() {
           setMessage(miles < 1 ? "That's the closest tide station, less than a mile from you."
             : `That's the closest tide station, about ${Math.round(miles)} ${Math.round(miles) === 1 ? "mile" : "miles"} from you.`);
         } catch {
-          setMessage("We couldn't load the list of tide stations. Try again, or pick a beach below.");
+          setMessage("We couldn't load the list of tide stations. Try again, or pick a beach.");
         }
       },
-      () => setMessage("We couldn't get your location. Try again, or pick a beach below."),
+      () => setMessage(asked ? "We couldn't get your location. Check that your browser allows it, or pick a beach." : ""),
       { timeout: 10_000, maximumAge: 5 * MINUTE },
     );
   };
-  useEffect(locate, []);
+  useEffect(() => locate(false), []);
 
   useEffect(() => {
     const timer = setInterval(() => setDate(new Date()), MINUTE / 2);
@@ -79,10 +80,23 @@ export function LocalTides() {
 
   return (
     <>
-      <header><h1><a href="../">Grunion</a></h1></header>
+      <header><h1><a href="../">Grunion Run Club</a></h1></header>
       <main className="local">
         <h2>Your local tides</h2>
         <p className="lede"><b>{place.name}</b></p>
+        <div className="elsewhere">
+          <button type="button" onClick={() => locate(true)}>Use my location</button>
+          <label>
+            or pick a beach{" "}
+            <select value={known?.id ?? ""} onChange={(e) => {
+              const picked = PLACES.find((p) => p.id === e.target.value);
+              if (picked) { setSpot({ place: picked, zone: CALIFORNIA }); setMessage(""); }
+            }}>
+              {!known && <option value="">Near you</option>}
+              {PLACES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </label>
+        </div>
         <p className="aside" role="status">{message}</p>
 
         {next && height !== null && (
@@ -115,20 +129,6 @@ export function LocalTides() {
             ))}
           </ol>
         </>}
-
-        <div className="elsewhere">
-          <button type="button" onClick={locate}>Use my location</button>
-          <label>
-            or pick a beach{" "}
-            <select value={known?.id ?? ""} onChange={(e) => {
-              const picked = PLACES.find((p) => p.id === e.target.value);
-              if (picked) { setSpot({ place: picked, zone: CALIFORNIA }); setMessage(""); }
-            }}>
-              {!known && <option value="">Near you</option>}
-              {PLACES.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-          </label>
-        </div>
 
         <footer>
           <p>High and low tide times are taken from <a href={`https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=${place.station}`}>NOAA's Tides &amp; Currents</a> data. Heights in between are estimated and shouldn't be used for navigation.</p>
