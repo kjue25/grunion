@@ -131,7 +131,7 @@ export function LocalTides() {
         </div>
 
         <footer>
-          <p>High and low tides are predictions from <a href={`https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=${place.station}`}>NOAA Tides &amp; Currents</a>, measured from the average lowest tide. The heights in between are our estimate. Don't use them for navigation.</p>
+          <p>High and low tide times are taken from <a href={`https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=${place.station}`}>NOAA's Tides &amp; Currents</a> data. Heights in between are estimated and shouldn't be used for navigation.</p>
           <p>Your location stays in your browser. We only use it to find the closest station.</p>
           <p><a href="../">Are the grunion running tonight?</a></p>
         </footer>

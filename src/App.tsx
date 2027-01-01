@@ -79,7 +79,6 @@ export function App() {
         : "NOAA's tide tables didn't load, so there are dates but no times."} <button type="button" onClick={g.retry}>Try again</button>
     </p>
   );
-  const closed = [3, 4, 5].includes(new Date(next.date).getUTCMonth());
 
   const scenes: Scene[] = [
     {
@@ -114,10 +113,8 @@ export function App() {
       id: "next",
       question: "When is the next grunion run?",
       text: <>
-        <p>Each run lasts about four nights. Show up at high tide and stay for two hours. The second hour is usually better, and so are the second and third nights.</p>
-        {closed
-          ? <p><b>Look, don't touch.</b> April through June is closed season, so the fish are off limits. Keep your flashlight low and enjoy the show.</p>
-          : <p><b>Thinking of catching some?</b> Outside the April to June closure, it's bare hands only, 30 fish at most, and anyone 16 or older needs a fishing license. <a href={CDFW}>Check the current rules</a> first.</p>}
+        <p>Grunion runs happen right after the highest tides of the lunar cycle. A typical run lasts for four nights. Fish arrive during the two-hour highest tide window on each night.</p>
+        <p>The second hour is usually better for viewing, as well as the second and third nights of a run. If you're thinking of catching some, <a href={CDFW}>check the California rules and open season dates</a>.</p>
       </>,
       show: <>
         <ol className="nights">
@@ -129,8 +126,7 @@ export function App() {
             </li>
           ))}
         </ol>
-        <p className="aside">After that: {g.upcoming.slice(1).map((s) => `${formatMonthDay(s.nights[0].date)} to ${formatMonthDay(s.nights.at(-1)!.date)}`).join(", then ") || "see you next season"}.</p>
-        <p className="aside">Run nights follow the method used by the <a href={CDFW}>California Department of Fish and Wildlife</a>. Tide times come from <a href="https://tidesandcurrents.noaa.gov/">NOAA Tides &amp; Currents</a>.</p>
+        <p className="aside fine">Run nights follow the method used by the <a href={CDFW}>California Department of Fish and Wildlife</a>. Tide times come from <a href="https://tidesandcurrents.noaa.gov/">NOAA Tides &amp; Currents</a>.</p>
         {tideTrouble}
       </>,
       mood: { tide: 0.8, ashore: false, eggs: false },
