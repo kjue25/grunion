@@ -36,7 +36,13 @@ function rightNow({ activity, next, now }: Grunion) {
         art: "Cartoon: eggs incubating",
       };
     }
-    default: return { title: "Off for the season", text: `No eggs, no beach. They're swimming close to shore until about ${formatMonthDay(next.date)}.`, art: "Cartoon: grunion on their winter break" };
+    default: return {
+      title: "Off for the season",
+      text: `No eggs, no beach. They're swimming close to shore until about ${formatMonthDay(next.date)}.`,
+      art: "Cartoon: grunion on their winter break",
+      src: "./winter-break.png",
+      alt: "Cartoon of grunion in scarves ice skating on a pond, with palm trees and the Hollywood sign behind them",
+    };
   }
 }
 
@@ -152,7 +158,7 @@ export function App() {
       </>,
       show: <>
         <div className="status">
-          <Placeholder title={status.art} ratio="4 / 3" />
+          <Placeholder title={status.art} src={status.src} alt={status.alt} ratio="4 / 3" />
           <div><h3>{status.title}</h3><p>{status.text}</p></div>
         </div>
         <TideChart now={g.now} tides={g.tides} series={g.series} moons={g.moons}>
