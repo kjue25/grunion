@@ -133,7 +133,7 @@ export function App() {
     {
       id: "season",
       layout: "full",
-      question: `When are all the ${g.year} grunion runs?`,
+      question: `When are the ${g.year} grunion runs?`,
       show: <>
         <div className="season-intro">
           <p>Runs come in the nights after each full and new moon, as the highest tides start to drop. Hover over or tap a date for its time near {place.name}. <a href="#where" className="whole">Somewhere else?</a></p>
