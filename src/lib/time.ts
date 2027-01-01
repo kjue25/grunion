@@ -50,7 +50,7 @@ const formatter = (options: Intl.DateTimeFormatOptions) => {
 export const formatLongDate = formatter({ weekday: "long", month: "long", day: "numeric" });
 export const formatShortDate = formatter({ weekday: "short", month: "short", day: "numeric" });
 export const formatMonthDay = formatter({ month: "short", day: "numeric" });
-export const formatMonthYear = formatter({ month: "long", year: "numeric" });
+export const formatMonth = formatter({ month: "long" });
 
 const clock = formatter({ hour: "numeric", minute: "2-digit" });
 /** Rounded to 5 minutes: the fish are not more punctual than that. */

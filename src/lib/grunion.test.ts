@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Tide, activityAt, moonsBetween, seriesFor } from "./grunion";
+import { type Tide, activityAt, moonsBetween, phasesBetween, seasonYear, seriesFor } from "./grunion";
 // High tides from NOAA station 9410660, Los Angeles
 import highTides2025 from "./la-tides-2025.json";
 import highTides2026 from "./la-tides-2026.json";
@@ -85,4 +85,15 @@ describe("what the fish are doing", () => {
 
 it("reads California time from any time zone", () => {
   expect(toWall(new Date("2026-07-01T06:30:00Z"))).toBe(parseWall("2026-06-30 23:30"));
+});
+
+it("plans for next year's season once August is over", () => {
+  expect(seasonYear(parseWall("2027-01-01 12:00"))).toBe(2027);
+  expect(seasonYear(parseWall("2027-09-01 01:00"))).toBe(2027); // still the night of August 31
+  expect(seasonYear(parseWall("2027-09-01 12:00"))).toBe(2028);
+});
+
+it("lists the four moon phases in order", () => {
+  const names = phasesBetween(new Date("2027-03-01T12:00Z"), new Date("2027-04-01T12:00Z")).map((p) => p.name);
+  expect(names).toEqual(["New moon", "First quarter", "Full moon", "Last quarter"]);
 });

@@ -36,7 +36,7 @@ it("stops waiting when NOAA hangs", async () => {
 it("has a saved time for every 2027 run night at every beach", async () => {
   const moons = moonsBetween(new Date("2027-02-20T12:00Z"), new Date("2027-09-05T12:00Z"));
   for (const place of PLACES) {
-    const tides = await savedTides(place.station, parseWall("2026-12-15"), parseWall("2028-04-20"));
+    const tides = await savedTides(place.station, parseWall("2026-12-15"), parseWall("2028-09-10"));
     const nights = seriesFor(moons, tides).flatMap((s) => s.nights);
     expect(nights).toHaveLength(49);
     for (const night of nights) expect(night.start, `${place.name} ${new Date(night.date).toISOString()}`).toBeDefined();

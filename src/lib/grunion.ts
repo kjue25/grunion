@@ -44,6 +44,29 @@ export function moonsBetween(from: Date, to: Date): Moon[] {
   return moons.sort((a, b) => a.time - b.time);
 }
 
+export type Phase = { time: Wall; angle: number; name: string };
+
+/** New, first quarter, full and last quarter moons, for showing on a calendar. */
+export function phasesBetween(from: Date, to: Date): Phase[] {
+  const phases: Phase[] = [];
+  for (const angle of [0, 90, 180, 270]) {
+    let cursor = from;
+    while (cursor < to) {
+      const hit = SearchMoonPhase(angle, cursor, 40)?.date;
+      if (!hit || hit > to) break;
+      phases.push({ time: toWall(hit), angle, name: PHASES[angle / 45] });
+      cursor = new Date(hit.getTime() + DAY);
+    }
+  }
+  return phases.sort((a, b) => a.time - b.time);
+}
+
+/** The season to plan for: this year's, or next year's once August is over. */
+export function seasonYear(now: Wall) {
+  const night = new Date(nightOf(now));
+  return night.getUTCFullYear() + (night.getUTCMonth() > LAST_MONTH ? 1 : 0);
+}
+
 const inSeason = (night: Wall) => {
   const month = new Date(night).getUTCMonth();
   return month >= FIRST_MONTH && month <= LAST_MONTH;
@@ -91,6 +114,18 @@ export function dailyHighs(tides: Tide[], from: Wall, to: Wall) {
   const out: { night: Wall; time: Wall; feet: number }[] = [];
   for (let night = startOfDay(from); night <= to; night += DAY) {
     const highs = tides.filter((t) => t.high && t.time >= night + 12 * HOUR && t.time < night + 36 * HOUR);
+    if (!highs.length) continue;
+    const top = highs.reduce((a, b) => (b.feet > a.feet ? b : a));
+    out.push({ night, time: top.time, feet: top.feet });
+  }
+  return out;
+}
+
+/** The high tide of each night, the one a run would follow. Some nights near a quarter moon have none. */
+export function nightHighs(tides: Tide[], from: Wall, to: Wall) {
+  const out: { night: Wall; time: Wall; feet: number }[] = [];
+  for (let night = startOfDay(from); night <= to; night += DAY) {
+    const highs = tides.filter((t) => t.high && t.time >= night + 17 * HOUR && t.time < night + 29 * HOUR);
     if (!highs.length) continue;
     const top = highs.reduce((a, b) => (b.feet > a.feet ? b : a));
     out.push({ night, time: top.time, feet: top.feet });

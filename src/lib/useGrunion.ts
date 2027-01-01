@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { type Tide, activityAt, moonAt, moonsBetween, seriesFor } from "./grunion";
+import { type Tide, activityAt, moonAt, moonsBetween, phasesBetween, seasonYear, seriesFor } from "./grunion";
 import type { Place } from "./places";
 import { DAY, MINUTE, nightOf, parseWall, startOfDay, toWall } from "./time";
 import { getTides } from "./tides";
@@ -28,12 +28,15 @@ export function useGrunion(place: Place) {
   const today = startOfDay(now);
 
   // The moon needs no network, so run nights are known even if NOAA is down.
-  const { moons, range } = useMemo(() => {
+  const { moons, phases, year, range } = useMemo(() => {
     const at = currentDate().getTime();
-    const moons = moonsBetween(new Date(at - 24 * DAY), new Date(at + 290 * DAY));
+    const year = seasonYear(toWall(new Date(at)));
+    const opens = Date.UTC(year, 2, 1), closes = Date.UTC(year, 8, 1);
+    const moons = moonsBetween(new Date(Math.min(at - 24 * DAY, opens - 9 * DAY)), new Date(Math.max(at + 290 * DAY, closes + 16 * DAY)));
+    const phases = phasesBetween(new Date(opens - DAY), new Date(closes + DAY));
     const upcoming = seriesFor(moons, []).filter((s) => s.nights.at(-1)!.date >= today - DAY);
     const end = Math.max(today + 18 * DAY, upcoming[Math.min(2, upcoming.length - 1)].nights.at(-1)!.date + 2 * DAY);
-    return { moons, range: { from: today - 16 * DAY, to: end } };
+    return { moons, phases, year, range: { from: Math.min(today - 16 * DAY, opens - 2 * DAY), to: Math.max(end, closes + 2 * DAY) } };
   }, [today]);
 
   useEffect(() => {
@@ -62,7 +65,7 @@ export function useGrunion(place: Place) {
   const isAhead = (n: (typeof nights)[number]) => n.date >= nightOf(now) && !(n.end && now >= n.end);
 
   return {
-    now, moons, tides, tideState, series, activity, tonight,
+    now, moons, phases, year, tides, tideState, series, activity, tonight,
     next: nights.find(isAhead)!,
     upcoming: series.filter((s) => s.nights.some(isAhead)).slice(0, 3),
     moon: moonAt(date),

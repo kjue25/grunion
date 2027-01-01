@@ -1,6 +1,6 @@
 // Saves NOAA's tide predictions to src/lib/saved-tides/, the site's backup for when NOAA is down.
-// Run `npm run save-tides` once a year. It covers last December through the April after next
-// New Year, because the site looks ahead to the next season's first runs.
+// Run `npm run save-tides` once a year. It covers last December through next
+// September, because once a season ends the site shows all of the next one.
 import { readFile, writeFile } from "node:fs/promises";
 
 const year = Number(process.argv[2] ?? new Date().getFullYear());
@@ -12,7 +12,7 @@ const files = [];
 for (const station of stations) {
   const query = new URLSearchParams({
     product: "predictions", interval: "hilo", datum: "MLLW", units: "english", time_zone: "lst_ldt",
-    format: "json", station, begin_date: `${year - 1}1201`, end_date: `${year + 1}0430`,
+    format: "json", station, begin_date: `${year - 1}1201`, end_date: `${year + 1}0930`,
   });
   const response = await fetch(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?${query}`);
   if (!response.ok) throw new Error(`NOAA answered ${response.status} for station ${station}`);

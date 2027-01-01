@@ -16,7 +16,7 @@ export function NextArrow({ scenes, active }: { scenes: { id: string; question: 
   };
 
   return (
-    <a className="next" href={`#${next.id}`} onClick={go} aria-label={`Next: ${next.question || "Another hypothesis"}`}>
+    <a className="next" href={`#${next.id}`} onClick={go} aria-label={`Next: ${next.question}`}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
     </a>
   );

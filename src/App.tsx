@@ -1,10 +1,10 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Beach, type BeachMood } from "./components/Beach";
-import { FishCalendar } from "./components/FishCalendar";
 import { Moon } from "./components/Moon";
 import { NextArrow } from "./components/NextArrow";
 import { Placeholder } from "./components/Placeholder";
 import { PlacePicker } from "./components/PlacePicker";
+import { SeasonCalendar, SeasonKey } from "./components/SeasonCalendar";
 import { TideChart } from "./components/TideChart";
 import type { Night } from "./lib/grunion";
 import { type Place, savedPlace } from "./lib/places";
@@ -40,7 +40,12 @@ function rightNow({ activity, next, now }: Grunion) {
   }
 }
 
-type Scene = { id: string; question: string; text: ReactNode; show: ReactNode; mood: BeachMood; bigMoon?: boolean };
+/**
+ * A "split" scene (the default) has words that scroll on the left and a picture that holds still on
+ * the right. A "full" scene is one piece across the whole screen, with its question on top.
+ */
+type Scene = { id: string; question: string; show: ReactNode; mood: BeachMood; bigMoon?: boolean }
+  & ({ layout?: "split"; text: ReactNode } | { layout: "full"; text?: undefined });
 
 export function App() {
   const [place, setPlace] = useState<Place>(savedPlace);
@@ -125,8 +130,22 @@ export function App() {
           ))}
         </ol>
         <p className="aside">After that: {g.upcoming.slice(1).map((s) => `${formatMonthDay(s.nights[0].date)} to ${formatMonthDay(s.nights.at(-1)!.date)}`).join(", then ") || "see you next season"}.</p>
-        <p className="aside">The 2027 grunion times are the site's own predictions from moon phases and NOAA tide tables, not a state schedule. We will compare the 2027 schedule to our predictions once those are published by the California state.</p>
+        <p className="aside">Run nights follow the method used by the <a href={CDFW}>California Department of Fish and Wildlife</a>. Tide times come from <a href="https://tidesandcurrents.noaa.gov/">NOAA Tides &amp; Currents</a>.</p>
         {tideTrouble}
+      </>,
+      mood: { tide: 0.8, ashore: false, eggs: false },
+    },
+    {
+      id: "season",
+      layout: "full",
+      question: `When are all the ${g.year} grunion runs?`,
+      show: <>
+        <div className="season-intro">
+          <p>Runs come in the nights after each full and new moon, as the highest tides start to drop. Hover over or tap a date for its time near {place.name}. <a href="#where" className="whole">Somewhere else?</a></p>
+          <blockquote>“I don't know if the fish check the online calendar but it says they're running”<cite>r/longbeach</cite></blockquote>
+          <SeasonKey />
+        </div>
+        <SeasonCalendar year={g.year} today={nightOf(g.now)} nights={g.series.flatMap((s) => s.nights)} phases={g.phases} tides={g.tides} />
       </>,
       mood: { tide: 0.8, ashore: false, eggs: false },
     },
@@ -165,26 +184,11 @@ export function App() {
       text: <>
         <p>Scientists don't know how grunion time their runs with the tides so precisely.</p>
         <p><b>One hypothesis:</b> they can feel the tiny changes in water pressure as the tide rises.</p>
+        <footer><p><a href="#tonight">Back to the top</a></p></footer>
       </>,
       show: <>
         <Placeholder title="Photo: a school of grunion underwater" ratio="16 / 9" />
         <p className="lede small">They're also sensitive to too much light, too much noise, bad weather and temperature.</p>
-      </>,
-      mood: { tide: 0.6, ashore: false, eggs: false },
-    },
-    {
-      id: "calendar",
-      question: "",
-      text: <>
-        <p><b>Another hypothesis:</b> they check the online calendar.</p>
-        <footer>
-          <p>Run nights follow the method used by the <a href={CDFW}>California Department of Fish and Wildlife</a>. Tide times come from <a href="https://tidesandcurrents.noaa.gov/">NOAA Tides &amp; Currents</a>. These are predictions, and the fish haven't agreed to any of them.</p>
-          <p><a href="#tonight">Back to the top</a></p>
-        </footer>
-      </>,
-      show: <>
-        <FishCalendar month={next.date} nights={g.series.flatMap((s) => s.nights)} />
-        <p className="aside">“I don't know if the fish check the online calendar but it says they're running”<br />r/longbeach</p>
       </>,
       mood: { tide: 0.6, ashore: false, eggs: false },
     },
@@ -200,12 +204,17 @@ export function App() {
       <header><h1><a href="#tonight">Grunion</a></h1></header>
       <main ref={main}>
         {scenes.map((s, i) => (
-          <section key={s.id} id={s.id} aria-label={s.question || "Another hypothesis"} className={i === active ? "active" : ""}>
-            <div className="words">
-              {s.question && <h2>{s.question}</h2>}
-              {s.text}
+          <section key={s.id} id={s.id} aria-label={s.question} className={`${s.layout ?? "split"}${i === active ? " active" : ""}`}>
+            {s.layout !== "full" && (
+              <div className="words">
+                <h2>{s.question}</h2>
+                {s.text}
+              </div>
+            )}
+            <div className="stage" onFocusCapture={() => i !== active && document.getElementById(s.id)?.scrollIntoView()}>
+              {s.layout === "full" && <h2>{s.question}</h2>}
+              {s.show}
             </div>
-            <div className="stage" onFocusCapture={() => i !== active && document.getElementById(s.id)?.scrollIntoView()}>{s.show}</div>
           </section>
         ))}
       </main>
