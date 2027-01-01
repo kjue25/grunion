@@ -149,14 +149,15 @@ export function App() {
       question: "What are the grunion up to right now?",
       text: <>
         <p>In season, their lives run on a two-week loop. Eggs go into the sand on the highest tides of the month, sit there while the tides are low, and hatch about ten days later when the high water comes back to shake them loose.</p>
-        <p>Tonight's moon: {g.moon.name.toLowerCase()}, {Math.round(g.moon.lit * 100)}% lit.</p>
       </>,
       show: <>
         <div className="status">
           <Placeholder title={status.art} ratio="4 / 3" />
           <div><h3>{status.title}</h3><p>{status.text}</p></div>
         </div>
-        <TideChart now={g.now} tides={g.tides} series={g.series} moons={g.moons} />
+        <TideChart now={g.now} tides={g.tides} series={g.series} moons={g.moons}>
+          <p className="moon-tonight">Tonight's moon: {g.moon.name.toLowerCase()}, {Math.round(g.moon.lit * 100)}% lit.</p>
+        </TideChart>
       </>,
       mood: { tide: 0, ashore: false, eggs: activity.stage === "incubating" || over },
       bigMoon: true,

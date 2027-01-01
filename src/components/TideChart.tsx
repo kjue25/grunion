@@ -1,4 +1,4 @@
-import { type PointerEvent, useState } from "react";
+import { type PointerEvent, type ReactNode, useState } from "react";
 import { type Moon as MoonEvent, type Series, dailyHighs } from "../lib/grunion";
 import type { Tide } from "../lib/grunion";
 import { DAY, type Wall, formatMonthDay, formatShortDate, formatTime, nightOf } from "../lib/time";
@@ -6,13 +6,16 @@ import { Moon } from "./Moon";
 
 const W = 640, H = 210, LEFT = 38, RIGHT = 12, TOP = 44, BOTTOM = 26;
 
-/** A live version of the "sun, moon, earth, tides and grunion" diagram. */
-export function TideChart({ now, tides, series, moons }: { now: Wall; tides: Tide[]; series: Series[]; moons: MoonEvent[] }) {
+/**
+ * A live version of the "sun, moon, earth, tides and grunion" diagram. Tonight sits in the middle, so
+ * children go centered right under it, and still show when there are no tides to draw.
+ */
+export function TideChart({ now, tides, series, moons, children }: { now: Wall; tides: Tide[]; series: Series[]; moons: MoonEvent[]; children?: ReactNode }) {
   const [hover, setHover] = useState<number | null>(null);
   const today = nightOf(now);
   const from = today - 14 * DAY, to = today + 15 * DAY;
   const points = dailyHighs(tides, from, to);
-  if (points.length < 2) return null;
+  if (points.length < 2) return children;
 
   const max = Math.ceil(Math.max(...points.map((p) => p.feet))), min = Math.floor(Math.min(...points.map((p) => p.feet)));
   const x = (w: Wall) => LEFT + ((w - from) / (to - from)) * (W - LEFT - RIGHT);
@@ -72,6 +75,7 @@ export function TideChart({ now, tides, series, moons }: { now: Wall; tides: Tid
           </div>
         )}
       </div>
+      {children}
       <details>
         <summary>Show as a table</summary>
         <div className="scroller">

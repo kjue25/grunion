@@ -144,6 +144,7 @@ input[type="radio"] { width: 1.15rem; height: 1.15rem; margin: 0; flex: none; ac
 figcaption { display: flex; justify-content: space-between; }
 .key { display: inline-flex; align-items: center; gap: 0.5rem; }
 .key i { width: 1.3rem; height: 5px; border-radius: 3px; background: var(--egg); }
+.moon-tonight { text-align: center; text-wrap: balance; }
 .plot { position: relative; }
 .plot > svg { display: block; width: 100%; max-height: 27vh; touch-action: pan-y; }
 .plot text { font: 400 13px "Jost Variable", sans-serif; fill: var(--mist); }
