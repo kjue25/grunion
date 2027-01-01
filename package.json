@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "save-tides": "node scripts/save-tides.mjs"
+    "save-tides": "node scripts/save-tides.mjs",
+    "save-stations": "node scripts/save-stations.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jost": "^6.0.0",

@@ -57,3 +57,15 @@ async function fetchTides(station: string, from: Wall, to: Wall, signal: AbortSi
   try { sessionStorage.setItem(cacheKey, JSON.stringify(tides)); } catch { /* fine */ }
   return tides;
 }
+
+/** The height between a high and a low, which tides follow roughly as a cosine. */
+export function heightAt(tides: Tide[], time: Wall): number | null {
+  const i = tides.findIndex((t) => t.time > time);
+  if (i < 1) return null;
+  const before = tides[i - 1], after = tides[i];
+  const along = (time - before.time) / (after.time - before.time);
+  return before.feet + ((after.feet - before.feet) * (1 - Math.cos(Math.PI * along))) / 2;
+}
+
+/** "4.9 ft", and never "-0.0 ft". */
+export const formatFeet = (feet: number) => `${(Math.round(feet * 10) / 10 || 0).toFixed(1)} ft`;

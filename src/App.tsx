@@ -7,7 +7,7 @@ import { Placeholder } from "./components/Placeholder";
 import { PlacePicker } from "./components/PlacePicker";
 import { TideChart } from "./components/TideChart";
 import type { Night } from "./lib/grunion";
-import { DEFAULT_PLACE, PLACES, type Place } from "./lib/places";
+import { type Place, savedPlace } from "./lib/places";
 import { DAY, formatLongDate, formatMonthDay, formatShortDate, formatTime, nightOf } from "./lib/time";
 import { type Grunion, useGrunion } from "./lib/useGrunion";
 
@@ -20,11 +20,6 @@ function countdown(from: number, to: number) {
   if (days <= 0) return "tonight";
   if (days === 1) return "tomorrow";
   return days < 21 ? `in ${days} days` : `in about ${Math.round(days / 7)} weeks`;
-}
-
-function savedPlace() {
-  try { return PLACES.find((p) => p.id === localStorage.getItem("place")) ?? DEFAULT_PLACE; }
-  catch { return DEFAULT_PLACE; }
 }
 
 /** What the "right now" scene says, for each point in the cycle. */
@@ -215,6 +210,7 @@ export function App() {
         ))}
       </main>
       <NextArrow scenes={scenes} active={active} />
+      <a className="tides-link" href="tides/">See your local tide charts</a>
     </>
   );
 }

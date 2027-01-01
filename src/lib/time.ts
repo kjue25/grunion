@@ -1,7 +1,7 @@
 /**
- * Everything on the site is California beach time, wherever the visitor is.
- * A `Wall` is a California clock reading stored as if it were UTC milliseconds,
- * which is also the shape of NOAA's local-time tide strings.
+ * The grunion pages are in California beach time, wherever the visitor is. The local
+ * tides page uses the visitor's own time. A `Wall` is a clock reading at the beach stored
+ * as if it were UTC milliseconds, which is also the shape of NOAA's local-time tide strings.
  */
 export type Wall = number;
 
@@ -9,8 +9,10 @@ export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
 export const DAY = 24 * HOUR;
 
-const californiaParts = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/Los_Angeles",
+export const CALIFORNIA = "America/Los_Angeles";
+
+const partsIn = (timeZone: string) => new Intl.DateTimeFormat("en-US", {
+  timeZone,
   hourCycle: "h23",
   year: "numeric",
   month: "numeric",
@@ -20,13 +22,16 @@ const californiaParts = new Intl.DateTimeFormat("en-US", {
   second: "numeric",
 });
 
-export function toWall(date: Date): Wall {
+const californiaParts = partsIn(CALIFORNIA);
+
+export function toWall(date: Date, zone = CALIFORNIA): Wall {
+  const clock = zone === CALIFORNIA ? californiaParts : partsIn(zone);
   const p: Record<string, number> = {};
-  for (const { type, value } of californiaParts.formatToParts(date)) p[type] = Number(value);
+  for (const { type, value } of clock.formatToParts(date)) p[type] = Number(value);
   return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
 }
 
-/** Reads "2027-03-08 21:49" or "2027-03-08T21:49" as a California clock time. */
+/** Reads "2027-03-08 21:49" or "2027-03-08T21:49" as a clock time. */
 export function parseWall(text: string): Wall {
   const [y, mo, d, h = 0, mi = 0] = text.split(/[-T: ]/).map(Number);
   return Date.UTC(y, mo - 1, d, h, mi);

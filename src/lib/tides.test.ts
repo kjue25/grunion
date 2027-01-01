@@ -1,8 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { moonsBetween, seriesFor } from "./grunion";
 import { PLACES } from "./places";
-import { getTides, savedTides } from "./tides";
-import { parseWall } from "./time";
+import { nearestStation } from "./stations";
+import { formatFeet, getTides, heightAt, savedTides } from "./tides";
+import { HOUR, parseWall, toWall } from "./time";
 
 const from = parseWall("2027-02-20"), to = parseWall("2027-04-11");
 const get = () => getTides("9410660", from, to, new AbortController().signal);
@@ -44,4 +45,27 @@ it("has a saved time for every 2027 run night at every beach", async () => {
 
 it("won't pass off saved tides for dates it doesn't have", async () => {
   await expect(savedTides("9410660", parseWall("2030-03-01"), parseWall("2030-04-01"))).rejects.toThrow("don't cover");
+});
+
+it("estimates heights between a low and a high", () => {
+  const tides = [{ time: 0, feet: 0, high: false }, { time: 6 * HOUR, feet: 4, high: true }];
+  expect(heightAt(tides, 0)).toBeCloseTo(0);
+  expect(heightAt(tides, 3 * HOUR)).toBeCloseTo(2);
+  expect(heightAt(tides, 7 * HOUR)).toBeNull();
+});
+
+it("finds the closest NOAA station, in California and beyond", async () => {
+  const pier = await nearestStation(34.0083, -118.4987);
+  expect(pier.place.station).toBe("9410840");
+  expect(pier.miles).toBeLessThan(1);
+  expect((await nearestStation(40.7006, -74.0142)).place.name).toContain("Battery");
+  expect((await nearestStation(39.74, -104.99)).miles).toBeGreaterThan(500);
+});
+
+it("reads the clock in another time zone", () => {
+  expect(toWall(new Date("2027-07-01T03:30:00Z"), "America/New_York")).toBe(parseWall("2027-06-30 23:30"));
+});
+
+it("never shows minus zero", () => {
+  expect([-0.04, -0.26, 4.89].map(formatFeet)).toEqual(["0.0 ft", "-0.3 ft", "4.9 ft"]);
 });

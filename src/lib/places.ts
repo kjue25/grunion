@@ -13,6 +13,12 @@ export const PLACES: Place[] = [
 
 export const DEFAULT_PLACE = PLACES[3];
 
+/** The beach this visitor picked last time. */
+export function savedPlace() {
+  try { return PLACES.find((p) => p.id === localStorage.getItem("place")) ?? DEFAULT_PLACE; }
+  catch { return DEFAULT_PLACE; }
+}
+
 export function nearestPlace(lat: number, lng: number): { place: Place; miles: number } {
   const milesTo = (p: Place) =>
     Math.hypot((p.lat - lat) * 69, (p.lng - lng) * 69 * Math.cos((lat * Math.PI) / 180));

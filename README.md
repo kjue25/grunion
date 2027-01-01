@@ -16,6 +16,7 @@ npm run dev
 - `src/components/Placeholder.tsx`: stand-ins for artwork. Put a file in `public/` and pass `src="./file.png"` to swap one in
 - `src/components/Beach.tsx`: the sea, sand and fish
 - `src/lib/grunion.ts`: how runs are predicted
+- `src/LocalTides.tsx`: the `/tides` page, with tides for the NOAA station nearest the visitor
 - `src/lib/places.ts`: the beach areas and their NOAA tide stations
 - `src/lib/saved-tides/`: a saved copy of NOAA's tides, used only when NOAA is down. Run `npm run save-tides` every January to refresh it
 
