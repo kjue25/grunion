@@ -80,10 +80,10 @@ export function TideChart({ now, tides, series, moons, children }: { now: Wall; 
         <summary>Show as a table</summary>
         <div className="scroller">
           <table>
-            <thead><tr><th>Highest tide</th><th>Time</th><th>Feet</th><th>Run that night?</th></tr></thead>
+            <thead><tr><th>Highest tide</th><th>Time</th><th>Feet</th><th>Are the grunions running?</th></tr></thead>
             <tbody>
               {points.map((p) => (
-                <tr key={p.night}><td>{formatShortDate(p.time)}</td><td>{formatTime(p.time)}</td><td>{p.feet.toFixed(1)}</td><td>{isRun(p.night) ? "Yes" : ""}</td></tr>
+                <tr key={p.night}><td>{formatShortDate(p.time)}</td><td>{formatTime(p.time)}</td><td>{p.feet.toFixed(1)}</td><td>{isRun(p.night) ? "Yes" : "No"}</td></tr>
               ))}
             </tbody>
           </table>
