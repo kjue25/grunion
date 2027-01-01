@@ -148,7 +148,7 @@ export function App() {
       id: "now",
       question: "What are the grunion up to right now?",
       text: <>
-        <p>In season, their lives run on a two-week loop. Eggs go into the sand on the highest tides of the month, sit there while the tides are low, and hatch about ten days later when the high water comes back to shake them loose.</p>
+        <p>During mating season, grunion's lives run on a two-week loop. Adult grunion lay their eggs in the sand during the highest tides of the month. The eggs incubate in the ground while the tides are low and hatch ~10 days later when water rises again to carry the babies back into the ocean.</p>
       </>,
       show: <>
         <div className="status">
