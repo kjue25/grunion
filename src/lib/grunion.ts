@@ -5,10 +5,15 @@ import { DAY, HOUR, type Wall, nightOf, startOfDay, toWall } from "./time";
  * How runs are predicted, following the California Department of Fish and Wildlife:
  * four nights in a row starting on the night of each full or new moon, March to
  * August, in the two hours after the night's high tide.
- * grunion.test.ts checks this against CDFW's published 2026 schedule.
+ * grunion.test.ts checks this against CDFW's published 2025 and 2026 schedules.
  */
 const NIGHTS_PER_SERIES = 4;
 const RUN_LENGTH = 2 * HOUR;
+/**
+ * When the moon turns later than this, CDFW starts the run the next night. They don't
+ * publish a cutoff: an 8:02 p.m. moon (May 2025) kept its night, a 9:18 p.m. one (August 2026) didn't.
+ */
+const LATE_MOON = 21 * HOUR;
 const FIRST_MONTH = 2; // March
 const LAST_MONTH = 7; // August
 
@@ -47,7 +52,8 @@ const inSeason = (night: Wall) => {
 export function seriesFor(moons: Moon[], tides: Tide[]): Series[] {
   return moons
     .map((moon) => {
-      const first = startOfDay(moon.time);
+      const moonDay = startOfDay(moon.time);
+      const first = moon.time - moonDay >= LATE_MOON ? moonDay + DAY : moonDay;
       const nights = Array.from({ length: NIGHTS_PER_SERIES }, (_, i): Night => {
         const date = first + i * DAY;
         const start = tides.find((t) => t.high && t.time >= date + 19 * HOUR && t.time < date + 28 * HOUR)?.time;

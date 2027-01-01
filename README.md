@@ -8,7 +8,7 @@ npm install
 npm run dev
 ```
 
-`npm run build` writes the static site to `dist/`, ready for any static host. `npm test` checks the predictions against the state's 2026 schedule.
+`npm run build` writes the static site to `dist/`, ready for any static host. `npm test` checks the predictions against the state's 2025 and 2026 schedules.
 
 ## Where things are
 
