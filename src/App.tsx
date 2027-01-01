@@ -125,7 +125,7 @@ export function App() {
             </li>
           ))}
         </ol>
-        <p className="aside fine">Run nights follow the method used by the <a href={CDFW}>California Department of Fish and Wildlife</a>. Tide times come from <a href="https://tidesandcurrents.noaa.gov/">NOAA Tides &amp; Currents</a>.</p>
+        <p className="aside fine">Run nights are estimated based on historical data from the <a href={CDFW}>California Department of Fish and Wildlife</a>. Tide times come from <a href="https://tidesandcurrents.noaa.gov/">NOAA Tides &amp; Currents</a>.</p>
         {tideTrouble}
       </>,
       mood: { tide: 0.8, ashore: false, eggs: false },
