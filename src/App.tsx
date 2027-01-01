@@ -148,7 +148,6 @@ export function App() {
       id: "now",
       question: "What are the grunion up to right now?",
       text: <>
-        <p>This is our best guess, going by the moon and the tides. Nobody has asked the fish.</p>
         <p>In season, their lives run on a two-week loop. Eggs go into the sand on the highest tides of the month, sit there while the tides are low, and hatch about ten days later when the high water comes back to shake them loose.</p>
         <p>Tonight's moon: {g.moon.name.toLowerCase()}, {Math.round(g.moon.lit * 100)}% lit.</p>
       </>,
