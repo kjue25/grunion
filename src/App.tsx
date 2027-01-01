@@ -103,8 +103,7 @@ export function App() {
       id: "where",
       question: "Where are you?",
       text: <>
-        <p>Runs follow the high tide, and high tide reaches each beach at a slightly different time. Pick the spot closest to you.</p>
-        <p>Grunion mostly live between Point Conception and Baja California. Nobody can promise which beach they'll choose, but lifeguards often know where they turned up last.</p>
+        <p>Grunion live primarily between Point Conception and Baja California, and runs follow the high tide. Pick the beach closest to you to help us calculate when the grunions are most likely to be running by you.</p>
       </>,
       show: <PlacePicker place={place} onPick={pick} />,
       mood: { tide: 0.25, ashore: false, eggs: false },
